@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SWF Runner</title>
+  <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+
+  <style>
+    body {
+      margin: 0;
+      background: black; /* IMPORTANT: black bars */
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    .top {
+      padding: 15px;
+      background: #111;
+    }
+
+    button, input {
+      padding: 10px 14px;
+      margin: 6px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button {
+      background: #2d7dff;
+      color: white;
+    }
+
+    button:hover {
+      background: #1f5fd1;
+    }
+
+    /* Player wrapper = keeps aspect ratio */
+    #stage {
+      width: 100vw;
+      height: calc(100vh - 80px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: black;
+    }
+
+    /* This is where SWF is rendered */
+    #player {
+      background: black;
+    }
+
+    /* Fullscreen mode */
+    :fullscreen #stage {
+      width: 100vw;
+      height: 100vh;
+    }
+
+    :fullscreen .top {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="top">
+  <h2>SWF Runner</h2>
+
+  <input type="file" id="fileInput" accept=".swf" />
+
+  <button id="playBtn">Play</button>
+  <button id="fsBtn">Fullscreen</button>
+</div>
+
+<div id="stage">
+  <div id="player"></div>
+</div>
+
+<script>
+let currentFileUrl = null;
+let playerInstance = null;
+
+const fileInput = document.getElementById("fileInput");
+const playerDiv = document.getElementById("player");
+const stage = document.getElementById("stage");
+
+fileInput.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  currentFileUrl = URL.createObjectURL(file);
+});
+
+function loadGame() {
+  if (!currentFileUrl) return alert("Select a SWF first!");
+
+  playerDiv.innerHTML = "";
+
+  const ruffle = window.RufflePlayer.newest();
+  const player = ruffle.createPlayer();
+
+  // Default size (you can adjust if needed)
+  player.style.width = "960px";
+  player.style.height = "600px";
+
+  playerDiv.appendChild(player);
+  player.load(currentFileUrl);
+
+  playerInstance = player;
+}
+
+document.getElementById("playBtn").addEventListener("click", loadGame);
+
+// Fullscreen ONLY stage (not UI)
+document.getElementById("fsBtn").addEventListener("click", async () => {
+  if (!playerInstance) loadGame();
+
+  if (stage.requestFullscreen) {
+    await stage.requestFullscreen();
+  }
+});
+</script>
+
+</body>
+</html>
